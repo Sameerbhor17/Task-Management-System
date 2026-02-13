@@ -1,0 +1,68 @@
+{% if tasks %}
+<table>
+    <thead>
+        <tr>
+            <th>User Name</th>
+            <th>Task Title</th>
+            <th>Task Description</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in tasks %}
+        <tr>
+            <td>{{ t.user.full_name if t.user else '-' }}</td>
+            <td>{{ t.title }}</td>
+            <td style="font-weight: 400;">{{ t.description if t.description else '-' }}</td>
+            <td>
+                <span class="status-badge {{ t.status }}">
+                    {{ t.status|capitalize }}
+                </span>
+            </td>
+            <td style="width: 1rem;">
+                {% if t.status == 'pending' %}
+                <div class="task-action-dropdown">
+                    <i class="fa-solid fa-ellipsis-vertical action-trigger" data-task-id="{{ t.id }}" style="color:#374151;"></i>
+                    <div class="task-dropdown-menu" id="taskMenu-{{ t.id }}">
+                        <a class="task-dropdown-item edit-task-btn" data-task-id="{{ t.id }}">
+                            <i class="fa-solid fa-pen-to-square" style="margin-right: 8px;"></i>
+                            View / Edit Task
+                        </a>
+                        <a
+                            hx-delete="{{ url_for('tasks.delete', id=t.id) }}"
+                            hx-target="closest tr"
+                            hx-swap="outerHTML"
+                            hx-confirm="Are you sure you want to delete this task?"
+                            class="task-dropdown-item">
+                            <i class="fa-solid fa-trash" style="margin-right: 11px;"></i>
+                            Delete Task
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="task-action-dropdown">
+                    <i class="fa-solid fa-ellipsis-vertical action-trigger" data-task-id="{{ t.id }}" style="color:#374151;"></i>
+                    <div class="task-dropdown-menu" id="taskMenu-{{ t.id }}">
+                        <a
+                            hx-delete="{{ url_for('tasks.delete', id=t.id) }}"
+                            hx-target="closest tr"
+                            hx-swap="outerHTML"
+                            hx-confirm="Are you sure you want to delete this task?"
+                            class="task-dropdown-item">
+                            <i class="fa-solid fa-trash" style="margin-right: 11px;"></i>
+                            Delete Task
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    No Tasks Available!
+</div>
+{% endif %}

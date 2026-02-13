@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Plexa TMS</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    </head>
+    <body>
+        <div class="login-card">
+            <div class="main">
+                <h2>Login in to Plexa TMS</h2>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% if show_reset %}    
+                    <p class="helper-text">
+                        To reset your password, submit your username below. If we can find you in the database,
+                        an email will be sent to your Site Administrators email address with instructions.
+                    </p>
+                    <form method="POST" action="{{ url_for('auth.forgot_password') }}">
+                        <div class="form-group">
+                            <input class="form-control" name="username" placeholder="Enter Username" required>
+                        </div>
+                        <div style="justify-content: center; display: flex">
+                            <button type="submit">Search</button>
+                        </div>
+                    </form>
+                {% elif show_reset_success %}
+                    <p class="helper-text">
+                        If you supplied a correct username then an email should have been sent to your Site Administrator's email address.
+                        It contains easy instructions to confirm and complete this password change.
+                        If you continue to have difficulty, please contact the site administrator.
+                    </p>
+                    <div style="justify-content: center; display: flex">
+                        <a href="{{ url_for('auth.login') }}">
+                            <button style="width: auto;">Continue</button>
+                        </a>
+                    </div>
+                {% else %}
+                    <form method="POST">
+                        <div class="form-group">
+                            <input class="form-control" name="username" placeholder="Username" required>
+                        </div>
+                        <div class="form-group">
+                            <input class="form-control" name="password" type="password" placeholder="Password" required>
+                        </div>
+                        <div class="extra">
+                            <button type="submit">Log in</button>
+                            <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </body>
+</html>

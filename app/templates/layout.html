@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Plexa TMS{% endblock %}</title>
+        <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-dashboard.css') }}"> -->
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    </head>
+    <body>
+        <div class="main-wrapper">
+            {% if current_user.is_authenticated %}
+            <nav class="navbar">
+                <div class="nav-left">
+                    <div class="profile-dropdown">
+                        <div class="profile-trigger" onclick="toggleMenu()">
+                            <div class="avatar">
+                                {{ current_user.firstname[0]|upper }}{{ current_user.lastname[0]|upper }}
+                            </div>
+                            <span class="arrow"></span>
+                        </div>
+                        <div class="dropdown-menu" id="profileMenu">
+                            {% if current_user.role.name == "admin" %}
+                                {% if request.path.startswith('/admin') %}
+                                    <a href="/learner" class="dropdown-item" style="display: -webkit-box;">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        Switch to My Tasks
+                                    </a>
+                                {% else %}
+                                    <a href="/admin" class="dropdown-item" style="display: -webkit-box;">
+                                        <i class="fa-solid fa-user-shield"></i>
+                                        Switch to Admin
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                            <a href="/logout" class="dropdown-item" style="display: -webkit-box;">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                    <h2>Hi {{ current_user.firstname }}, Welcome to Plexa TMS!</h2>
+                </div>
+                <div class="nav-right">
+                    {% if current_user.role.name == "admin" and request.path.startswith('/admin') %}
+                        <button class="primary-btn" onclick="openTaskModal()">
+                            + Create New Task
+                        </button>
+                    {% endif %}
+                </div>
+            </nav>
+            {% endif %}
+            <main class="content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+        <div id="taskModal" class="modal-overlay">
+            <div class="modal">
+                <div class="modal-header-bar">
+                    <h3>New Task</h3>
+                    <i class="fa-solid fa-xmark close-modal-icon" onclick="closeTaskModal()"></i>
+                </div>
+                <form id="taskForm" hx-post="{{ url_for('tasks.create') }}" hx-trigger="submit">
+                    <label>Task Title</label>
+                    <input type="text" name="title" maxlength="100" required placeholder="Enter Task Title">
+                    <label>Description</label>
+                    <textarea name="description" maxlength="250" rows="3" placeholder="Enter Description"></textarea>
+                    <div style="width: 100%;">
+                        <label>Assign Task to</label>
+                        <div class="user-list">
+                            {% for u in users %}
+                            <label class="user-item">
+                                <input type="checkbox" name="assigned_users" value="{{ u.id }}">
+                                {{ u.full_name }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <br>
+                    <div class="modal-actions">
+                        <button type="button" class="secondary-btn" onclick="closeTaskModal()">Cancel</button>
+                        <button type="submit" class="primary-btn">Create Task</button>
+                    </div>
+                </form>
+                <!-- Success Message -->
+                <div id="taskSuccess" class="success-box">
+                    <p>Task Created successfully. Click on <b>OK</b> button to continue.</p>
+                    <button class="primary-btn" onclick="closeTaskModal()" style="margin-top: 2vmax;">OK</button>
+                </div>
+            </div>
+        </div>
+        <!-- EDIT TASK MODAL -->
+        <div id="editTaskModal" class="modal-overlay">
+            <div class="modal" style="height: 72vh !important; margin-top: 2vmax;">
+                <div class="modal-header-bar">
+                    <h3>View / Edit Task</h3>
+                    <i class="fa-solid fa-xmark close-modal-icon" onclick="closeEditTaskModal()"></i>
+                </div>
+                <form id="editTaskForm" hx-post="" hx-trigger="submit">
+                    <input type="hidden" name="task_id" id="editTaskId">
+                    <label>Task Title</label>
+                    <input type="text" id="editTaskTitle" style="background: #eeeeee;" readonly>
+                    <input type="hidden" name="title" id="editTaskTitleHidden">
+                    <label>Description</label>
+                    <textarea name="description" id="editTaskDescription" rows="3"></textarea>
+                    <div style="width: 100%;">
+                        <label>Assign Task to</label>
+                        <div class="user-list" id="editUserList"></div>
+                    </div>
+                    <br>
+                    <div class="modal-actions">
+                        <button type="button" class="secondary-btn" onclick="closeEditTaskModal()">Cancel</button>
+                        <button type="submit" class="primary-btn">Update</button>
+                    </div>
+                </form>
+                <div id="editTaskSuccess" class="success-box">
+                    <p>Task Updated successfully. Click on <b>OK</b> button to continue.</p>
+                    <button class="primary-btn" onclick="closeEditTaskModal()" style="margin-top: 2vmax;">OK</button>
+                </div>
+            </div>
+        </div>
+        <!-- CANCEL TASK MODAL -->
+        <div id="cancelTaskModal" class="modal-overlay">
+            <div class="modal" style="height: 55vh; margin-top: -6vmax;">
+                <div class="modal-header-bar">
+                    <h3>Cancel Task Assignment</h3>
+                    <i class="fa-solid fa-xmark close-modal-icon" onclick="closeCancelTaskModal()"></i>
+                </div>
+                <form id="cancelTaskForm" hx-post="" hx-trigger="submit">
+                    <input type="hidden" id="cancelTaskId" name="task_id">
+                    <p style="margin-bottom: 2vmax; margin-top: 2vmax; font-size: 16px; font-weight: 600;">
+                        If you really want to cancel your task assignment, please provide reason below:
+                    </p>
+                    <p><b>Cancellation Reason*</b></p>
+                    <textarea style="margin-top: revert-layer; height: 10vmax;" name="cancel_reason" required rows="3" placeholder="Enter cancellation reason..."></textarea>
+                    <div class="modal-actions" style="margin-top: 3vmax;">
+                        <button type="button" class="secondary-btn" onclick="closeCancelTaskModal()">Cancel</button>
+                        <button type="submit" class="primary-btn">Submit</button>
+                    </div>
+                </form>
+                <div id="cancelTaskSuccess" class="success-box" style="margin-top: 2vmax;">
+                    <p>Task Assignment has been cancelled successfully. Click on <b>OK</b> button to continue.</p>
+                    <button class="primary-btn" onclick="closeCancelTaskModal()" style="margin-top: 2vmax;">OK</button>
+                </div>
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/layout.js') }}"></script>           
+    </body>
+</html>

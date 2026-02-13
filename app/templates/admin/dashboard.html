@@ -1,0 +1,42 @@
+{% extends "layout.html" %} {% block title %}Plexa TMS{% endblock %} {% block
+content %}
+
+<h2 class="page-title">Admin Dashboard</h2>
+
+<div
+  class="stats-grid"
+  hx-get="{{ url_for('dashboard.admin_dashboard') }}"
+  hx-trigger="taskChanged from:body"
+  hx-select=".stats-grid"
+  hx-swap="outerHTML"
+>
+  <div class="card">
+    <h3>Users</h3>
+    <p>{{ users_count }}</p>
+  </div>
+  <div class="card">
+    <h3>Tasks</h3>
+    <p>{{ tasks_count }}</p>
+  </div>
+  <div class="card">
+    <h3>Completed</h3>
+    <p>{{ completed_count }}</p>
+  </div>
+  <div class="card">
+    <h3>Pending</h3>
+    <p>{{ pending_count }}</p>
+  </div>
+</div>
+
+<div class="table-section">
+  <div
+    id="task-table"
+    hx-get="{{ url_for('dashboard.admin_dashboard') }}"
+    hx-trigger="taskChanged from:body"
+    hx-select="#task-table"
+    hx-swap="outerHTML"
+  >
+    {% include "admin/_task_table.html" %}
+  </div>
+</div>
+{% endblock %}

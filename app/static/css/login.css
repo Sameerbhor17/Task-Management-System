@@ -1,0 +1,128 @@
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f9fa;
+    background-image: linear-gradient(to right, #f8f9fa 0%, #dee2e6 100%);
+}
+
+.login-card {
+    background-color: #fff;
+    padding: 3rem;
+    box-shadow: 0 .5rem 1rem rgb(0 0 0 / .15);
+    margin-bottom: 2rem;
+    border-radius: .5rem;
+}
+
+@media (min-width: 768px) {
+    .login-card {
+        width: 500px !important;
+    }
+}
+
+.login-card h2 {
+    margin-top: 0;
+    font-size: 1.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bs-heading-color);
+    margin-bottom: 1.5rem !important;
+}
+
+.main {
+    height: 100%;
+}
+
+.form-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin: 0;
+    font-family: inherit;
+    line-height: inherit;
+    transition: 0.3s;
+}
+
+.form-control {
+    min-height: calc(1.5em + 1rem + calc(var(--bs-border-width) * 2));
+    padding: .5rem 1rem;
+    font-size: 1.171875rem;
+}
+
+input:focus {
+    border-color: #0F6CBF;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    outline: none;
+}
+
+button {
+    width: 30%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #0F6CBF;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #0F6CBF;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.extra {
+    display: flex;
+}
+
+.extra a {
+    color: #0F6CBF;
+    text-decoration: none;
+    margin: auto;
+    margin-left: 8vmax;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.alert-danger, .environmenttable .error {
+    color: #691911;
+    background-color: #f4d6d2;
+    border-color: #f0c5c1;
+}
+
+.alert {
+    position: relative;
+    padding: .75rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    font-size: 14px;
+}
+
+.helper-text {
+    font-size: 1.1rem;
+    color: #555;
+    line-height: 1.5;
+}
